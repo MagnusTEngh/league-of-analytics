@@ -6,7 +6,7 @@ title: ADR Index
 
 | ADR | Status |
 |---|---|
-| [ADR-0001 Adopt Copier template](0001-adopt-copier-template.qmd) | Proposed |
+|||
 
 ## Statuses
 
