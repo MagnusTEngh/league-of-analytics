@@ -15,6 +15,23 @@ This guide explains how to use the different components of this template, plus t
 - Never commit API keys or anything under `data/`
 - Don't add dependencies without saying why
 
+## Getting Started
+
+1. Clone the repo
+2. Create a `.env` file after the template in `.env.example`. Note, each account you want to collect data for needs to be in the ACCOUNTS list in `.env`
+3. Enter the repository with a terminal and run `nix develop`, and install the python environment using `uv sync`
+4. Collect data by using `uv run src/league_of_analytics/api/main.py`
+5. Build the database using `uv run src/league_of_analytics/database/main.py`
+
+## Common Commands
+
+| Process | Command |
+|---|---|
+| Collect json files from api | `uv run collect` |
+| Build database | `uv run build_db` |
+| Run streamlit locally | |
+| Run streamlit in Docker | |
+
 ## Component Guides
 
 

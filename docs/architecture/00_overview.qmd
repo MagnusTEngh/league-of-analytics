@@ -63,6 +63,18 @@ It should have functions for copying local files to a shared central file storag
 
 There also needs to be functions for compressing all json files and adding it to an endpoint folder, or decompressing a folder to regular json files.
 
+### File sizes
+
+| File type | 1 file (kB) | 1,000 files (mB) |
+| --- | --- | --- |
+| Match_v5 | 10kB | 10mB |
+| Timelines | 50-90kB | 50-90MiB |
+
+Notes:
+
+- Uncompressed files are larger by about 5-10x the space required.
+- Size of timelines files vary be game lenght.
+
 ### Apps
 
 Common pages should include:

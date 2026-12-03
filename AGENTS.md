@@ -7,11 +7,9 @@ Goal: gather League of Legends data from the Riot Games API and present a data s
 Read before starting any task:
 
 - `docs/00_index.qmd`: documentation index
-- `README.md` and `architecture.md`: project overview and architecture notes
+- `docs/architecture/00_overview.qmd`: architecture overview and data flow
 
-**Do not edit `README.md` or `architecture.md` directly.** No direct commits, no pushes to the main branch.
-
-If you think one needs a change, open a pull request containing only that change, with a short description of what and why. A human reviews and merges it. Never bundle these edits into a PR with code changes.
+Follow `docs/01_rules.qmd` when changing docs/ content, and keep docs in sync with code changes.
 
 ## Context
 
