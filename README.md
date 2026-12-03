@@ -1,37 +1,34 @@
 # league-of-analytics
 
+Gather League of Legends data from the Riot Games API and present a data science dashboard, published as a web app.
+
 The goal is to create a simple data storage to build analytical apps on.
 
-## Usage
+## Documentation
 
-| Process | Command |
-|---|---|
-| Collect json files from api | uv run collect |
-| Build database | uv run build_db |
-| Run streamlit locally |  |
-| Run streamlit in Docker |  |
+- [Documentation index](docs/00_index.qmd)
+- [Architecture Overview](docs/architecture/00_overview.qmd)
+- [Development Guide](docs/development/00_index.qmd)
 
-## Requirements
+## Prek
+
+This project uses [Prek](https://github.com/prek/prek) for pre-commit hooks. Each hook can be run individually and set as required independently in GitHub workflows.
+
+## Nix
+
+Prek hooks:
+
+- **nixfmt**: Formats Nix files
+- **statix**: Lints Nix files for common issues
+- **deadnix**: Checks for dead code in Nix files
 
 Nix is used for providing the development environment.
 
-## Instructions
+## Python
 
-1. Clone the repo
-2. Create a .env file after the template in .env.example. Note, each account you want to collect data for needs to be in the ACCOUNTS list in ´.env´
-3. Enter the repository with a terminal and run ´nix develop´, and install the python environment using ´uv sync´
-4. Collect data by using ´uv run src/league_of_analytics/api/main.py´
-5. Build the database using ´uv run src/league_of_analytics/database/main.py´
+Prek hooks:
 
-## Nice to know
-
-### File sizes
-
-| File type | 1 file (kB) | 1,000 files (mB) |
-| --- | --- | --- |
-| Match_v5 | 10kB | 10mB |
-| Timelines   | 50-90kB | 50-90MiB |
-
-Notes:
-- Uncompressed files are larger by about 5-10x the space required.
-- Size of timelines files vary be game lenght.
+- **ty**: Type checking with ty
+- **pytest**: Runs Python tests
+- **ruff**: Lints Python files
+- **ruff-format**: Formats Python files

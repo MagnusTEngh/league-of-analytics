@@ -1,0 +1,138 @@
+---
+title: Development Guide
+---
+
+# Development Guide
+
+This guide explains how to use the different components of this template, plus the conventions specific to this project.
+
+## Project Conventions
+
+- Keep code simple and readable; prefer clarity over cleverness
+- Keep responses and explanations brief
+- Use type hints and short docstrings, matching existing style
+- Python is managed with `uv`; the dev environment is managed with Nix
+- Never commit API keys or anything under `data/`
+- Don't add dependencies without saying why
+
+## Getting Started
+
+1. Clone the repo
+2. Create a `.env` file after the template in `.env.example`. Note, each account you want to collect data for needs to be in the ACCOUNTS list in `.env`
+3. Enter the repository with a terminal and run `nix develop`, and install the python environment using `uv sync`
+4. Collect data by using `uv run src/league_of_analytics/api/main.py`
+5. Build the database using `uv run src/league_of_analytics/database/main.py`
+
+## Common Commands
+
+| Process | Command |
+|---|---|
+| Collect json files from api | `uv run collect` |
+| Build database | `uv run build_db` |
+| Run streamlit locally | |
+| Run streamlit in Docker | |
+
+## Component Guides
+
+
+### Python Development
+
+#### Running Tests
+
+Run all tests with coverage:
+```bash
+pytest
+```
+
+Or with uv:
+```bash
+uv run pytest
+```
+
+#### Test Coverage
+
+- View local HTML report: Open `htmlcov/index.html` in your browser
+- Coverage is automatically generated on every test run
+- Minimum coverage threshold: 80% (configurable in pyproject.toml)
+
+#### Code Quality
+
+- **Linting**: `uv run ruff check .`
+- **Formatting**: `uv run ruff format .`
+
+
+
+
+### Nix Development
+
+#### Development Shell
+
+Enter the Nix development shell:
+```bash
+nix develop
+```
+
+This provides all the tools and dependencies defined in `flake.nix`.
+
+#### Nix Tools
+
+- **Format**: `nix fmt`
+- **Lint**: `nix run nixpkgs/statix -- check`
+- **Dead code check**: `nix run nixpkgs/deadnix -- .`
+
+
+
+
+### Git Configuration
+
+The template includes:
+- `.gitattributes` for file handling and line endings
+- `.gitmessage` for commit message template
+
+These files are automatically included when you initialize a git repository.
+
+
+
+
+### Agent Skills
+
+The template does not bundle any skills. Install them on demand:
+
+With npx ([skills.sh](https://skills.sh)):
+```bash
+npx skills@latest add mattpocock/skills -a <agent>
+```
+
+Or manually with gh:
+```bash
+gh repo clone mattpocock/skills /tmp/mattpocock-skills
+cp -r /tmp/mattpocock-skills/.agents/skills/<skill-name> .agents/skills/
+```
+
+Skills are installed to `.agents/skills/` and configured via `AGENTS.md`.
+
+
+
+
+### Documentation
+
+#### Building Docs
+
+Install Quarto, then:
+```bash
+uv run great-docs build
+```
+
+Preview locally:
+```bash
+uv run great-docs preview
+```
+
+#### Documentation Structure
+
+- **User Guide**: All content in `docs/` directory
+- **Architecture**: Architecture overview and ADRs in `docs/architecture/`
+- **Development**: This guide and development standards
+- **Reference**: Glossary and reference materials
+
+
