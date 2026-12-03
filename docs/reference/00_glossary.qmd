@@ -1,0 +1,16 @@
+---
+title: Glossary
+---
+
+# Glossary
+
+| Word | Definition |
+|---|---|
+| Riot Games API | The source of League of Legends data collected by this project, see [developer.riotgames.com](https://developer.riotgames.com/apis) |
+| datadragon | Riot's static data CDN used for game/champion data |
+| `.json.zst` | One API response stored as Zstandard-compressed JSON, named `{region}_{id}.json.zst` |
+| DuckDB | Local analytical database; one table per API endpoint, JSON content stored as `VARIANT` |
+| Streamlit | Framework used for the dashboard web app pages |
+| ADR | Architecture Decision Record, see the [ADR Index](architecture/decisions/00_index.qmd) |
+| Copier | Template tool used to generate and update project scaffolding, see [ADR-0001](architecture/decisions/0001-adopt-copier-template.qmd) |
+| prek | Pre-commit hook runner used by the template |

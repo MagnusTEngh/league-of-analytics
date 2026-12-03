@@ -14,6 +14,9 @@
       };
     in
     {
+      # Used by the `nixfmt` prek hook
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
+
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           # Python tools
