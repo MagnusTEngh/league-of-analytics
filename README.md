@@ -6,9 +6,9 @@ The goal is to create a simple data storage to build analytical apps on.
 
 ## Documentation
 
-- [Documentation index](docs/00_index.qmd)
-- [Architecture Overview](docs/architecture/00_overview.qmd)
-- [Development Guide](docs/development/00_index.qmd)
+- [Documentation index](https://magnustengh.github.io/league-of-analytics/user-guide/)
+- [Architecture Overview](https://magnustengh.github.io/league-of-analytics/user-guide/architecture/overview.html)
+- [Development Guide](https://magnustengh.github.io/league-of-analytics/user-guide/development/)
 
 ## Prek
 
