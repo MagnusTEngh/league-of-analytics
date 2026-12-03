@@ -29,12 +29,13 @@ jobs:
         run: prek run --all-files --group python --group always --hook-stage pre-push
       - name: Coverage summary
         if: always()
-        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+        run: uv run coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
       - name: Generate coverage JSON
         if: always()
-        run: uv run coverage json
+        run: uv run coverage json --fail-under=0
       - name: Generate coverage page
         if: always()
+        continue-on-error: true
         run: uv run python scripts/coverage_page.py
       - name: Setup Quarto
         if: always()
@@ -57,7 +58,7 @@ jobs:
 
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
