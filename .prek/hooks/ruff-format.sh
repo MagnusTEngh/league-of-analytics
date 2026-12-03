@@ -2,4 +2,4 @@
 set -euo pipefail
 
 echo "Running ruff-format..."
-ruff format .
+uv run ruff format .

@@ -23,6 +23,9 @@
           python3
           uv
 
+          # Docs
+          quarto
+
           # duckdb dependency
           stdenv.cc.cc.lib
           

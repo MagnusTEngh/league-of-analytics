@@ -2,4 +2,4 @@
 set -euo pipefail
 
 echo "Running ruff..."
-ruff check .
+uv run ruff check .
