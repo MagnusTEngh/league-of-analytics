@@ -118,7 +118,12 @@ Skills are installed to `.agents/skills/` and configured via `AGENTS.md`.
 
 #### Building Docs
 
-Install Quarto, then:
+Quarto is included in the development shell:
+```bash
+nix develop
+```
+
+Then build:
 ```bash
 uv run great-docs build
 ```

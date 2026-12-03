@@ -2,4 +2,4 @@
 set -euo pipefail
 
 echo "Running pytest..."
-pytest
+uv run pytest
