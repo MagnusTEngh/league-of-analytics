@@ -46,6 +46,10 @@ htmlcov/
 nosetests.xml
 coverage.xml
 
+# Node
+node_modules/
+coverage/
+
 # Great Docs
 great-docs/
 docs/coverage.qmd
