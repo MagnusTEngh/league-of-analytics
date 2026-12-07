@@ -1,9 +1,0 @@
----
-title: Glossary
----
-
-# Glossary
-
-| Word | Definition |
-|---|---|
-|||

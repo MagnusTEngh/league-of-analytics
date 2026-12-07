@@ -20,6 +20,7 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-groups
+        working-directory: python
 
       - uses: j178/prek-action@v2
         with:
@@ -30,45 +31,10 @@ jobs:
         run: prek run --all-files --group python --group always --hook-stage pre-push
       - name: Coverage summary
         if: always()
+        working-directory: python
         run: uv run coverage report --format=markdown --fail-under=0 >> "$GITHUB_STEP_SUMMARY"
-      - name: Generate coverage JSON
-        if: always()
-        run: uv run coverage json --fail-under=0
-      - name: Generate coverage page
-        if: always()
-        continue-on-error: true
-        run: uv run python scripts/coverage_page.py
-      - name: Setup Quarto
-        if: always()
-        uses: quarto-dev/quarto-actions/setup@v2
-      - name: Build docs
-        if: always()
-        run: uv run great-docs build
-      - name: Copy HTML coverage to docs site
-        if: always()
-        run: mkdir -p great-docs/_site/coverage && cp -r htmlcov/* great-docs/_site/coverage/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: coverage-html
-          path: htmlcov/
-      - uses: actions/upload-pages-artifact@v3
-        if: always() && github.ref == 'refs/heads/main'
-        with:
-          path: great-docs/_site/
-
-  deploy:
-    needs: test
-    if: always() && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          path: python/htmlcov/

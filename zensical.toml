@@ -1,0 +1,14 @@
+[project]
+site_name = "league-of-analytics"
+nav = [
+  { "Home" = "index.md" },
+  { "Tutorials" = "tutorials/index.md" },
+  { "How-to guides" = ["how-to/index.md", "how-to/development.md"] },
+  { "Reference" = [
+    "reference/index.md",
+    "reference/glossary.md",
+    "reference/documentation-rules.md",
+    "reference/coverage.md",
+  ] },
+  { "Explanation" = ["explanation/index.md", "explanation/architecture.md", "explanation/decisions/index.md", "explanation/decisions/template.md"] },
+]

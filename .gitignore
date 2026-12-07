@@ -49,11 +49,6 @@ coverage.xml
 # Node
 node_modules/
 coverage/
-
-# Great Docs
-great-docs/
-docs/coverage.qmd
-coverage.json
 *.cover
 *.py.cover
 *.lcov

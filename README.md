@@ -26,6 +26,8 @@ Nix is used for providing the development environment.
 
 ## Python
 
+All Python lives in `python/`. Run `uv sync --all-groups` there first.
+
 Prek hooks:
 
 - **ty**: Type checking with ty

@@ -42,7 +42,7 @@
     {
       "description": "Python dependencies (uv/pip)",
       "matchManagers": ["pip"],
-      "matchFileNames": ["pyproject.toml", "requirements.txt", "uv.lock"],
+      "matchFileNames": ["python/pyproject.toml", "requirements.txt", "python/uv.lock"],
       "matchPackagePatterns": ["*"],
       "groupName": "python dependencies",
       "groupSlug": "python",
