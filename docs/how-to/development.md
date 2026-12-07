@@ -135,6 +135,23 @@ Build the site to `site/`:
 uvx zensical build --clean
 ```
 
-Zensical is pinned in the Python dev group, so Renovate keeps it up to date. Run the pinned version with `uv --project python run zensical serve`.
+With Python, Zensical is pinned in the Python dev group, so Renovate keeps it up to date. The coverage table and the API pages include generated fragments from `.generated/`, so generate them before serving or building:
+
+```bash
+cd python
+uv run pytest
+mkdir -p ../.generated
+uv run coverage report --format=markdown --fail-under=0 > ../.generated/coverage-python.md
+uv run python scripts/gen_api_python.py
+cd ..
+uv --project python run --all-groups zensical serve
+```
+
+Generate the Nix API fragment from the repository root (requires Nix):
+
+```bash
+mkdir -p .generated
+nix run nixpkgs#nixdoc -- --file flake.nix --category "" --description "" --prefix "" --anchor-prefix "" > .generated/api-nix.md
+```
 
 Follow [Documentation Rules](../reference/documentation-rules.md) before adding or changing docs.

@@ -9,6 +9,15 @@ nav = [
     "reference/glossary.md",
     "reference/documentation-rules.md",
     "reference/coverage.md",
+    "reference/api/index.md",
+    "reference/api/python.md",
+    "reference/api/nix.md",
   ] },
   { "Explanation" = ["explanation/index.md", "explanation/architecture.md", "explanation/decisions/index.md", "explanation/decisions/template.md"] },
 ]
+
+[project.markdown_extensions]
+pymdownx.snippets.base_path = "."
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["python/src"]
