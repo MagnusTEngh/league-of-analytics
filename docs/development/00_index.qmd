@@ -63,6 +63,8 @@ uv run pytest
 
 
 
+
+
 ### Nix Development
 
 #### Development Shell
@@ -94,22 +96,51 @@ These files are automatically included when you initialize a git repository.
 
 
 
-### Agent Skills
+### Agent Scaffolding
 
-The template does not bundle any skills. Install them on demand:
+#### Skills
+
+Skills are not bundled with this project. Install them when needed:
 
 With npx ([skills.sh](https://skills.sh)):
 ```bash
 npx skills@latest add mattpocock/skills -a <agent>
 ```
 
-Or manually with gh:
+- Omit `-a <agent>` to choose agents interactively
+- When the installer asks which skills to take, include `setup-matt-pocock-skills`
+- Run `/setup-matt-pocock-skills` once after installing to configure the issue tracker, triage labels, and domain docs
+- Update installed skills with `npx skills update`
+
+With gh (manual install from GitHub):
 ```bash
 gh repo clone mattpocock/skills /tmp/mattpocock-skills
+mkdir -p .agents/skills
 cp -r /tmp/mattpocock-skills/.agents/skills/<skill-name> .agents/skills/
 ```
 
+- List available skills: `gh api repos/mattpocock/skills/contents/.agents/skills --jq '.[].name'`
+- Copy only the skills you need; each skill is a self-contained folder with a `SKILL.md`
+- Update by re-copying the skill folder from the upstream repo
+
 Skills are installed to `.agents/skills/` and configured via `AGENTS.md`.
+
+#### Task Tracking
+
+This project can use [bd (beads)](https://github.com/beads/beads) for issue tracking. To use it, install beads first:
+
+```bash
+pip install beads
+```
+
+Then use these commands:
+
+- `bd ready` lists unblocked work
+- `bd show <id>` shows details
+- `bd update <id> --claim` claims a task
+- `bd create "Title" -p <priority>` files new work
+- `bd close <id> "reason"` finishes a task
+- `bd remember "insight"` stores project memory
 
 
 
