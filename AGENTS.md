@@ -6,24 +6,23 @@ Goal: gather League of Legends data from the Riot Games API and present a data s
 
 Read before starting any task:
 
-- `docs/00_index.qmd`: documentation index
-- `docs/architecture/00_overview.qmd`: architecture overview and data flow
+- `docs/index.md`: documentation index
+- `docs/explanation/architecture.md`: architecture overview and data flow
 
-Follow `docs/01_rules.qmd` when changing docs/ content, and keep docs in sync with code changes.
+Follow `docs/reference/documentation-rules.md` when changing docs/ content, and keep docs in sync with code changes.
 
 ## Task Tracking
 
-This project can use [bd (beads)](https://github.com/beads/beads) for issue tracking. See the [Development Guide](docs/development/00_index.qmd) for installation and commands.
+This project can use [bd (beads)](https://github.com/beads/beads) for issue tracking. See [Agent Scaffolding](docs/how-to/development.md) for installation and commands.
 
 ## Skills
 
-Skills are not bundled with this project. See the [Development Guide](docs/development/00_index.qmd) for installation instructions.
+Skills are not bundled with this project. See [Agent Scaffolding](docs/how-to/development.md) for installation instructions.
 
 ## Context
 
-- Before starting a task, check `docs/00_index.qmd` for relevant project documentation
-- When navigating docs/ always check a folder's index file first (e.g., `00_index.qmd`) to find which files are relevant
-
+- Before starting a task, read `docs/index.md` first: it maps the docs structure (tutorials, how-to, reference, explanation) and where things live
+- When navigating docs/ always check a folder's `index.md` first to find which files are relevant
 - Consult additional documentation selectively, focusing only on information relevant to the current task
 - Prefer existing documentation over assumptions when determining project conventions, architecture, and workflows
 - If documentation is missing, outdated, or inconsistent with the codebase, take note and update it when appropriate
@@ -45,6 +44,5 @@ Skills are not bundled with this project. See the [Development Guide](docs/devel
 
 ## Rules
 
-- Follow `docs/01_rules.qmd` when changing docs/ content
-
+- Follow `docs/reference/documentation-rules.md` when changing docs/ content
 - Follow .gitmessage when making commits

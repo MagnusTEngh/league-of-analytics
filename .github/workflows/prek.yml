@@ -70,8 +70,10 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-groups
+        working-directory: python
       - name: Run ty
         run: uv run ty check
+        working-directory: python
 
   pytest:
     name: Tests
@@ -83,8 +85,10 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-groups
+        working-directory: python
       - name: Run pytest
         run: uv run pytest
+        working-directory: python
 
   ruff:
     name: Ruff Lint
@@ -96,8 +100,10 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-groups
+        working-directory: python
       - name: Run ruff
         run: uv run ruff check .
+        working-directory: python
 
   ruff-format:
     name: Ruff Format
@@ -109,8 +115,10 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --all-groups
+        working-directory: python
       - name: Run ruff-format
         run: uv run ruff format --check .
+        working-directory: python
 
 
 

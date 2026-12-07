@@ -1,0 +1,5 @@
+# Glossary
+
+| Word | Definition |
+|---|---|
+|||
