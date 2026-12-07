@@ -6,7 +6,6 @@ components:
     - nix
     - python
     - agents
-    - docs
     - renovate
 project_name: league-of-analytics
 renovate_level: minimal
