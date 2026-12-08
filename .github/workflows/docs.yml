@@ -14,22 +14,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v13
       - run: uv sync --all-groups
         working-directory: python
       - name: Tests with coverage
         run: uv run pytest
         working-directory: python
-      - name: Coverage JSON
+      - name: Coverage fragment
         if: always()
-        run: uv run coverage json --fail-under=0
         working-directory: python
-      - name: Update coverage numbers in docs
+        run: |
+          mkdir -p ../.generated
+          uv run coverage report --format=markdown --fail-under=0 > ../.generated/coverage-python.md
+      - name: Python API fragment
         if: always()
-        run: uv run python scripts/coverage_numbers.py
+        run: uv run python scripts/gen_api_python.py
         working-directory: python
+      - name: Nix API fragment
+        if: always()
+        run: nix run nixpkgs#nixdoc -- --file flake.nix --category "" --description "" --prefix "" --anchor-prefix "" > .generated/api-nix.md
       - name: Build docs
         if: always()
-        run: uvx zensical build --clean
+        run: uv --project python run --all-groups zensical build --clean
       - name: Copy HTML coverage report into site
         if: always()
         run: mkdir -p site/coverage && cp -r python/htmlcov site/coverage/python

@@ -1,4 +1,5 @@
 def main():
+    """Print the hello greeting."""
     print("Hello from template!")
 
 

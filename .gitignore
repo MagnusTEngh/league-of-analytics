@@ -170,6 +170,9 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
+# Generated docs fragments
+/.generated/
+
 # mkdocs/Zensical documentation
 /site
 
