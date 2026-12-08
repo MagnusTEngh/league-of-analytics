@@ -3,7 +3,7 @@ site_name = "league-of-analytics"
 nav = [
   { "Home" = "index.md" },
   { "Tutorials" = "tutorials/index.md" },
-  { "How-to guides" = ["how-to/index.md", "how-to/development.md"] },
+  { "How-to guides" = ["how-to/index.md", "how-to/development.md", "how-to/customize-appearance.md"] },
   { "Reference" = [
     "reference/index.md",
     "reference/glossary.md",
@@ -15,6 +15,14 @@ nav = [
   ] },
   { "Explanation" = ["explanation/index.md", "explanation/architecture.md", "explanation/decisions/index.md", "explanation/decisions/template.md"] },
 ]
+
+extra_css = ["stylesheets/extra.css"]
+extra_javascript = ["stylesheets/extra.js"]
+
+[project.theme.palette]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
 
 [project.markdown_extensions]
 pymdownx.snippets.base_path = "."

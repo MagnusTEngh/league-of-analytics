@@ -5,3 +5,4 @@ Step-by-step instructions for specific development tasks. Each guide assumes you
 ## Guides
 
 - [Development](development.md)
+- [Customize the appearance](customize-appearance.md)
