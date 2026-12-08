@@ -19,6 +19,11 @@ nav = [
 extra_css = ["stylesheets/extra.css"]
 extra_javascript = ["stylesheets/extra.js"]
 
+[project.theme.palette]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+
 [project.markdown_extensions]
 pymdownx.snippets.base_path = "."
 
