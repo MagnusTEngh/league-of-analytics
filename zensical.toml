@@ -24,3 +24,7 @@ pymdownx.snippets.base_path = "."
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["python/src"]
+
+ [project.theme.palette]
+ primary = "custom"
+ accent  = "custom"
