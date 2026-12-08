@@ -12,6 +12,8 @@
 *.sh text
 *.py text
 *.nix text
+*.css text
+*.js text
 
 # Binary files
 *.png binary
@@ -37,6 +39,8 @@
 *.toml eol=lf
 *.txt eol=lf
 *.nix eol=lf
+*.css eol=lf
+*.js eol=lf
 
 # Diff settings
 *.md diff=unified
