@@ -30,6 +30,7 @@ def get_matches_for_account(db_path: str, puuid: str) -> List[str]:
                 FROM matches
             )
             WHERE p->>'$.puuid' = ?
+            ORDER BY match_id
         """
         result = con.execute(query, (puuid,)).fetchall()
         return [row[0] for row in result]
