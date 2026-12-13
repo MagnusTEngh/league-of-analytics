@@ -17,6 +17,7 @@ def champion_names() -> list[str]:
 
 
 def splash_url(champion: str) -> str:
+    """Return the Data Dragon splash art URL for a champion."""
     return f"{DDRAGON}/cdn/img/champion/splash/{champion}_0.jpg"
 
 

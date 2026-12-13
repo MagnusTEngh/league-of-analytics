@@ -41,10 +41,7 @@ def selected_player() -> tuple[str, str]:
         st.info("Enter a Riot ID like `name#tag` in the sidebar.")
         st.stop()
     if not DB_PATH.exists():
-        st.warning(
-            f"Database not found at `{DB_PATH}`. "
-            "Run `uv run build-db` first."
-        )
+        st.warning(f"Database not found at `{DB_PATH}`. Run `uv run build-db` first.")
         st.stop()
     name, tag = riot_id.rsplit("#", 1)
     return name.strip(), tag.strip()

@@ -2,7 +2,6 @@
 
 import numpy as np
 import pandas as pd
-import plotly.figure_factory as ff
 import plotly.graph_objects as go
 import streamlit as st
 from scipy.stats import norm
@@ -58,6 +57,7 @@ def make_model():
 
 
 def bootstrap_coefficients(X, y, n_iterations: int = 1000):
+    """Return bootstrap mean and standard deviation of model coefficients."""
     coefs = np.array(
         [make_model().fit(*resample(X, y))[-1].coef_[0] for _ in range(n_iterations)]
     )
@@ -66,6 +66,7 @@ def bootstrap_coefficients(X, y, n_iterations: int = 1000):
 
 @st.cache_data
 def run_regression(data: pd.DataFrame) -> dict:
+    """Fit the model on training data and return metrics and coefficients."""
     X, y = data.drop(columns="win"), data["win"]
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, random_state=42, stratify=y
@@ -77,15 +78,18 @@ def run_regression(data: pd.DataFrame) -> dict:
 
     # Confusion matrix: rows = actual (negative, positive), columns = predicted
     (tn, fp), (fn, tp) = confusion_matrix(y_test, y_pred, labels=[0, 1])
-    conf_matrix = ff.create_annotated_heatmap(
-        z=[[tn, fp], [fn, tp]],
-        x=["Predicted Negative", "Predicted Positive"],
-        y=["Actual Negative", "Actual Positive"],
-        annotation_text=[
-            [f"True negative {tn}", f"False positive {fp}"],
-            [f"False negative {fn}", f"True positive {tp}"],
-        ],
-        colorscale=VIOLET_SCALE,
+    conf_matrix = go.Figure(
+        go.Heatmap(
+            z=[[tn, fp], [fn, tp]],
+            x=["Predicted Negative", "Predicted Positive"],
+            y=["Actual Negative", "Actual Positive"],
+            text=[
+                [f"True negative {tn}", f"False positive {fp}"],
+                [f"False negative {fn}", f"True positive {tp}"],
+            ],
+            texttemplate="%{text}",
+            colorscale=VIOLET_SCALE,
+        )
     )
 
     fpr, tpr, _thresholds = roc_curve(y_test, y_prob)
