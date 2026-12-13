@@ -25,6 +25,7 @@ HIGHSCORES = {
 
 
 def sorted_patches(patches) -> list[str]:
+    """Sort game version strings in ascending order."""
     return sorted(patches, key=lambda v: tuple(int(x) for x in v.split(".")))
 
 

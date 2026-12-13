@@ -26,6 +26,8 @@ logger = logging.getLogger(__name__)
 
 
 def log_call(level=logging.DEBUG):
+    """Log the decorated function's name and arguments at the given level."""
+
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
@@ -47,8 +49,7 @@ load_dotenv()
 
 
 class RequestHandler:
-    """
-    Main handler for Riot Games API requests.
+    """Main handler for Riot Games API requests.
 
     Handles rate limiting, request execution, error handling, and data storage.
     Each endpoint has its own method, with a shared request method for common functionality.
@@ -58,11 +59,11 @@ class RequestHandler:
 
     @classmethod
     def set_storage_path(path: str):
+        """Set the base path for storing API responses."""
         RequestHandler.storage_path = path
 
     def __init__(self, api_key: str | None = None, region: str = "europe"):
-        """
-        Initialize the RequestHandler.
+        """Initialize the RequestHandler.
 
         Args:
             api_key: Riot Games API key (default: gets token from .env file)
@@ -91,8 +92,7 @@ class RequestHandler:
 
     @log_call()
     def run_collection(self, accounts: List[str]) -> None:
-        """
-        Gather data for multiple Riot accounts.
+        """Gather data for multiple Riot accounts.
 
         Args:
             accounts: List of Riot IDs in the format "game_name#tag".
@@ -114,8 +114,7 @@ class RequestHandler:
     def _make_request(
         self, url: str, params: Optional[Dict] = None
     ) -> Optional[Dict[str, Any]]:
-        """
-        Shared request method that handles errors and rate limiting.
+        """Shared request method that handles errors and rate limiting.
 
         Args:
             url: The API endpoint URL
@@ -134,8 +133,7 @@ class RequestHandler:
 
     @log_call()
     def _save_data(self, data: Dict[str, Any], filename: str, subdir: str) -> str:
-        """
-        Save data as compressed JSON file.
+        """Save data as compressed JSON file.
 
         Args:
             data: Data to save
@@ -168,8 +166,7 @@ class RequestHandler:
 
     @log_call()
     def _file_exists(self, filename: str, subdir: str) -> bool:
-        """
-        Check if a .json.zst file exists in the given subdirectory.
+        """Check if a .json.zst file exists in the given subdirectory.
 
         Args:
             filename: Name of the file (without extension)
@@ -185,8 +182,7 @@ class RequestHandler:
     def get_account_by_riot_id(
         self, game_name: str, tag: str
     ) -> Optional[Dict[str, Any]]:
-        """
-        Get account information by riot ID (game_name#tag).
+        """Get account information by riot ID (game_name#tag).
 
         Args:
             game_name: Summoner game name
@@ -202,8 +198,7 @@ class RequestHandler:
     def get_matches_by_puuid(
         self, puuid: str, start: int = 0, count: int = 100
     ) -> Optional[List[str]]:
-        """
-        Get list of match IDs for a given PUUID.
+        """Get list of match IDs for a given PUUID.
 
         Args:
             puuid: Player UUID
@@ -219,8 +214,7 @@ class RequestHandler:
 
     @log_call()
     def get_match(self, match_id: str) -> Optional[Dict[str, Any]]:
-        """
-        Get match data by match ID.
+        """Get match data by match ID.
 
         Args:
             match_id: The match ID to fetch
@@ -233,8 +227,7 @@ class RequestHandler:
 
     @log_call()
     def get_match_timeline(self, match_id: str) -> Optional[Dict[str, Any]]:
-        """
-        Get match timeline by match ID.
+        """Get match timeline by match ID.
 
         Args:
             match_id: The match ID to fetch timeline for
@@ -247,8 +240,7 @@ class RequestHandler:
 
     @log_call()
     def get_all_matches_for_account(self, game_name: str, tag: str) -> List[str]:
-        """
-        Get all match IDs for a given account.
+        """Get all match IDs for a given account.
 
         Args:
             game_name: Summoner game name
@@ -278,8 +270,7 @@ class RequestHandler:
 
     @log_call()
     def save_match_data(self, match_id: str, data: Dict[str, Any]) -> str:
-        """
-        Save match data to storage.
+        """Save match data to storage.
 
         Args:
             match_id: The match ID
@@ -293,8 +284,7 @@ class RequestHandler:
 
     @log_call()
     def save_timeline_data(self, match_id: str, data: Dict[str, Any]) -> str:
-        """
-        Save timeline data to storage.
+        """Save timeline data to storage.
 
         Args:
             match_id: The match ID
@@ -308,8 +298,7 @@ class RequestHandler:
 
     @log_call()
     def gather_data_for_account(self, summoner_name_tag: str) -> None:
-        """
-        Main method to gather all missing data for an account.
+        """Main method to gather all missing data for an account.
 
         Finds all existing data per endpoint, sets self.current_account,
         and runs requests necessary for gathering all missing data.

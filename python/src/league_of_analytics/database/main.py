@@ -29,8 +29,7 @@ def _get_storage_path() -> str:
 
 
 def list_compressed_files(subdir: str) -> List[str]:
-    """
-    List all .json.zst files in a subdirectory.
+    """List all .json.zst files in a subdirectory.
 
     Args:
         subdir: Subdirectory under storage path
@@ -52,8 +51,7 @@ def list_compressed_files(subdir: str) -> List[str]:
 
 
 def read_compressed_json(filepath: str) -> Optional[Dict[str, Any]]:
-    """
-    Read a compressed JSON file.
+    """Read a compressed JSON file.
 
     Args:
         filepath: Path to the .json.zst file
@@ -88,8 +86,6 @@ def _load_matches(con: duckdb.DuckDBPyConnection, match_dir: str = "match_v5") -
     """)
 
     rows = []
-    storage_path = _get_storage_path()
-    full_match_dir = os.path.join(storage_path, match_dir)
 
     for filepath in list_compressed_files(match_dir):
         m = MATCH_FILENAME_RE.match(_stem(filepath))
@@ -183,8 +179,7 @@ def make_duckdb(
     timeline_dir: str = "timelines",
     account_dir: str = "account",
 ) -> str:
-    """
-    Build (or rebuild) a duckdb database with tables for each endpoint.
+    """Build (or rebuild) a duckdb database with tables for each endpoint.
 
     One row per downloaded file, data kept as VARIANT type.
 
@@ -216,8 +211,7 @@ def make_duckdb(
 
 
 def get_connection(db_path: str = str(DB_PATH)) -> duckdb.DuckDBPyConnection:
-    """
-    Get a read-only connection to the DuckDB database.
+    """Get a read-only connection to the DuckDB database.
 
     Args:
         db_path: Path to the duckdb database file
@@ -229,6 +223,7 @@ def get_connection(db_path: str = str(DB_PATH)) -> duckdb.DuckDBPyConnection:
 
 
 def check_db():
+    """Print a description and the first row of every table in the database."""
     con = get_connection()
     # 1. Get all existing tables
     tables = con.execute("SHOW TABLES").fetchall()

@@ -4,13 +4,14 @@ This module contains reusable query functions for common operations
 on the DuckDB database.
 """
 
+import json
+
 import duckdb
 from typing import List, Optional
 
 
 def get_matches_for_account(db_path: str, puuid: str) -> List[str]:
-    """
-    Get all match IDs for a specific account (PUUID).
+    """Get all match IDs for a specific account (PUUID).
 
     Args:
         db_path: Path to the duckdb database
@@ -22,11 +23,14 @@ def get_matches_for_account(db_path: str, puuid: str) -> List[str]:
     con = duckdb.connect(db_path, read_only=True)
     try:
         # Query matches table for games where this PUUID appears
-        # This assumes match data contains participant information
         query = """
             SELECT match_id
-            FROM matches
-            WHERE json_contains(data->'info'->'participants', ?)
+            FROM (
+                SELECT match_id, unnest(from_json(data->'$.info.participants', '["JSON"]')) AS p
+                FROM matches
+            )
+            WHERE p->>'$.puuid' = ?
+            ORDER BY match_id
         """
         result = con.execute(query, (puuid,)).fetchall()
         return [row[0] for row in result]
@@ -35,8 +39,7 @@ def get_matches_for_account(db_path: str, puuid: str) -> List[str]:
 
 
 def get_matches_by_queue(db_path: str, queue_id: int) -> List[str]:
-    """
-    Get all match IDs for a specific queue type.
+    """Get all match IDs for a specific queue type.
 
     Args:
         db_path: Path to the duckdb database
@@ -59,8 +62,7 @@ def get_matches_by_queue(db_path: str, queue_id: int) -> List[str]:
 
 
 def get_match_count_by_queue(db_path: str) -> dict:
-    """
-    Get count of matches by queue type.
+    """Get count of matches by queue type.
 
     Args:
         db_path: Path to the duckdb database
@@ -84,8 +86,7 @@ def get_match_count_by_queue(db_path: str) -> dict:
 
 
 def get_total_matches(db_path: str) -> int:
-    """
-    Get total number of matches in the database.
+    """Get total number of matches in the database.
 
     Args:
         db_path: Path to the duckdb database
@@ -102,8 +103,7 @@ def get_total_matches(db_path: str) -> int:
 
 
 def get_champion_stats_for_account(db_path: str, puuid: str) -> dict:
-    """
-    Get champion statistics for a specific account.
+    """Get champion statistics for a specific account.
 
     Args:
         db_path: Path to the duckdb database
@@ -115,13 +115,15 @@ def get_champion_stats_for_account(db_path: str, puuid: str) -> dict:
     con = duckdb.connect(db_path, read_only=True)
     try:
         query = """
-            SELECT 
-                json_extract_string(p, '$.championId') as champion_id,
+            SELECT
+                p->>'$.championId' as champion_id,
                 COUNT(*) as games,
-                SUM(CASE WHEN json_extract_boolean(p, '$.win') THEN 1 ELSE 0 END) as wins
-            FROM matches, 
-                UNNEST(json_extract_array(data->'info'->'participants', '$')) as p
-            WHERE json_contains(p, ?)
+                SUM(CASE WHEN (p->>'$.win')::BOOLEAN THEN 1 ELSE 0 END) as wins
+            FROM (
+                SELECT unnest(from_json(data->'$.info.participants', '["JSON"]')) AS p
+                FROM matches
+            )
+            WHERE p->>'$.puuid' = ?
             GROUP BY champion_id
         """
         result = con.execute(query, (puuid,)).fetchall()
@@ -134,8 +136,7 @@ def get_champion_stats_for_account(db_path: str, puuid: str) -> dict:
 
 
 def get_winrate_by_champion(db_path: str, puuid: str) -> dict:
-    """
-    Get winrate by champion for a specific account.
+    """Get winrate by champion for a specific account.
 
     Args:
         db_path: Path to the duckdb database
@@ -152,8 +153,7 @@ def get_winrate_by_champion(db_path: str, puuid: str) -> dict:
 
 
 def get_recent_matches(db_path: str, limit: int = 10) -> List[str]:
-    """
-    Get most recent matches by game creation time.
+    """Get most recent matches by game creation time.
 
     Args:
         db_path: Path to the duckdb database
@@ -167,7 +167,7 @@ def get_recent_matches(db_path: str, limit: int = 10) -> List[str]:
         query = """
             SELECT match_id
             FROM matches
-            ORDER BY json_extract_int(data->'info', '$.gameCreation') DESC
+            ORDER BY (data->>'$.info.gameCreation')::BIGINT DESC
             LIMIT ?
         """
         result = con.execute(query, (limit,)).fetchall()
@@ -177,8 +177,7 @@ def get_recent_matches(db_path: str, limit: int = 10) -> List[str]:
 
 
 def get_match_by_id(db_path: str, match_id: str) -> Optional[dict]:
-    """
-    Get full match data for a specific match ID.
+    """Get full match data for a specific match ID.
 
     Args:
         db_path: Path to the duckdb database
@@ -195,14 +194,13 @@ def get_match_by_id(db_path: str, match_id: str) -> Optional[dict]:
             WHERE match_id = ?
         """
         result = con.execute(query, (match_id,)).fetchone()
-        return result[0] if result else None
+        return json.loads(result[0]) if result else None
     finally:
         con.close()
 
 
 def get_timeline_by_id(db_path: str, match_id: str) -> Optional[dict]:
-    """
-    Get timeline data for a specific match ID.
+    """Get timeline data for a specific match ID.
 
     Args:
         db_path: Path to the duckdb database
@@ -219,6 +217,6 @@ def get_timeline_by_id(db_path: str, match_id: str) -> Optional[dict]:
             WHERE match_id = ?
         """
         result = con.execute(query, (match_id,)).fetchone()
-        return result[0] if result else None
+        return json.loads(result[0]) if result else None
     finally:
         con.close()
