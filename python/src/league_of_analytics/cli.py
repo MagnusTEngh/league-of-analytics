@@ -1,10 +1,14 @@
 """CLI for configuring the app, including creating the `.env` file."""
 
-import argparse
+import re
+from enum import Enum
+
+import typer
 
 from league_of_analytics.config import DEFAULT_STORAGE_PATH, REPO_ROOT
 
 ENV_PATH = REPO_ROOT / ".env"
+RIOT_ID_RE = re.compile(r"^[^#\s]+#[^#\s]+$")
 
 ENV_TEMPLATE = """\
 # Created by `league-of-analytics init`. See .env.example for the full template.
@@ -13,10 +17,24 @@ data_storage_path={storage_path}
 ACCOUNTS=
 """
 
+
+class Key(str, Enum):
+    """Keys that can be set in `.env` through the CLI."""
+
+    TOKEN = "token"
+    STORAGE_PATH = "storage_path"
+
+
 KEY_ALIASES = {
-    "token": "RIOT_GAMES_API_KEY",
-    "storage_path": "data_storage_path",
+    Key.TOKEN: "RIOT_GAMES_API_KEY",
+    Key.STORAGE_PATH: "data_storage_path",
 }
+
+app = typer.Typer(
+    help="Configure the app, including creating the .env file.",
+    invoke_without_command=True,
+    no_args_is_help=False,
+)
 
 
 def _read_lines() -> list[str]:
@@ -46,13 +64,22 @@ def _get_value(key: str) -> str:
     return ""
 
 
-def _validate_riot_id(riot_id: str) -> None:
-    """Ensure a Riot ID is on the `name#tag` form."""
-    if riot_id.count("#") != 1 or not all(riot_id.split("#")):
-        raise SystemExit(f"Invalid Riot ID '{riot_id}', expected name#tag")
+def _update_accounts(update) -> None:
+    """Apply an update function to the ACCOUNTS list and store it."""
+    accounts = [a for a in _get_value("ACCOUNTS").split(",") if a]
+    accounts = update(accounts)
+    _set_value("ACCOUNTS", ",".join(accounts))
+    print(f"ACCOUNTS is now: {','.join(accounts) if accounts else '(empty)'}")
 
 
-def init(_: argparse.Namespace) -> None:
+def _validate_riot_id(value: str) -> str:
+    """Verify a Riot ID is on the `name#tag` form, for use as a Typer callback."""
+    if not RIOT_ID_RE.match(value):
+        raise typer.BadParameter(f"Invalid Riot ID '{value}', expected name#tag")
+    return value
+
+
+def _write_default_env() -> None:
     """Create `.env` at the repository root with sane defaults if missing."""
     if ENV_PATH.exists():
         print(f".env already exists at {ENV_PATH}, leaving it unchanged.")
@@ -64,87 +91,55 @@ def init(_: argparse.Namespace) -> None:
     print("  league-of-analytics account add <name#tag>")
 
 
-def set_value(args: argparse.Namespace) -> None:
-    """Set a single value in `.env` by its alias."""
-    _set_value(KEY_ALIASES[args.key], args.value)
-    print(f"Set {KEY_ALIASES[args.key]} in {ENV_PATH}.")
+@app.callback(invoke_without_command=True)
+def main(ctx: typer.Context) -> None:
+    """Configure the app, including creating the .env file."""
+    if ctx.invoked_subcommand is None:
+        _write_default_env()
 
 
-def _update_accounts(update) -> None:
-    """Apply an update function to the ACCOUNTS list and store it."""
-    accounts = [a for a in _get_value("ACCOUNTS").split(",") if a]
-    accounts = update(accounts)
-    _set_value("ACCOUNTS", ",".join(accounts))
-    print(f"ACCOUNTS is now: {','.join(accounts) if accounts else '(empty)'}")
+@app.command("init")
+def init_command() -> None:
+    """Create `.env` at the repository root with sane defaults if missing."""
+    _write_default_env()
 
 
-def add_account(args: argparse.Namespace) -> None:
-    """Add an account to the ACCOUNTS list in `.env`."""
-    _validate_riot_id(args.riot_id)
+@app.command("set")
+def set_value(key: Key, value: str) -> None:
+    """Set a single value in `.env` by its key."""
+    _set_value(KEY_ALIASES[key], value)
+    print(f"Set {KEY_ALIASES[key]} in {ENV_PATH}.")
+
+
+account_app = typer.Typer(help="Manage the ACCOUNTS list.")
+app.add_typer(account_app, name="account")
+
+
+@account_app.command()
+def add(riot_id: str = typer.Argument(callback=_validate_riot_id)) -> None:
+    """Add an account (name#tag) to the ACCOUNTS list."""
 
     def update(accounts: list[str]) -> list[str]:
-        if args.riot_id in accounts:
-            print(f"Account {args.riot_id} is already configured.")
+        if riot_id in accounts:
+            print(f"Account {riot_id} is already configured.")
             return accounts
-        return accounts + [args.riot_id]
+        return accounts + [riot_id]
 
     _update_accounts(update)
 
 
-def remove_account(args: argparse.Namespace) -> None:
-    """Remove an account from the ACCOUNTS list in `.env`."""
-    _validate_riot_id(args.riot_id)
+@account_app.command()
+def remove(riot_id: str = typer.Argument(callback=_validate_riot_id)) -> None:
+    """Remove an account (name#tag) from the ACCOUNTS list."""
 
     def update(accounts: list[str]) -> list[str]:
-        if args.riot_id not in accounts:
-            print(f"Account {args.riot_id} is not configured.")
+        if riot_id not in accounts:
+            print(f"Account {riot_id} is not configured.")
             return accounts
-        return [a for a in accounts if a != args.riot_id]
+        return [a for a in accounts if a != riot_id]
 
     _update_accounts(update)
-
-
-def build_parser() -> argparse.ArgumentParser:
-    """Build the argument parser for the CLI."""
-    parser = argparse.ArgumentParser(
-        prog="league-of-analytics",
-        description="Configure the app, including creating the .env file.",
-    )
-    sub = parser.add_subparsers(dest="command")
-
-    init_parser = sub.add_parser(
-        "init", help="Create .env with sane defaults if missing"
-    )
-    init_parser.set_defaults(func=init)
-
-    set_parser = sub.add_parser("set", help="Set a value in .env")
-    set_parser.add_argument("key", choices=sorted(KEY_ALIASES))
-    set_parser.add_argument("value")
-    set_parser.set_defaults(func=set_value)
-
-    account_parser = sub.add_parser("account", help="Manage the ACCOUNTS list")
-    account_sub = account_parser.add_subparsers(dest="account_command", required=True)
-    for name, func, help_text in (
-        ("add", add_account, "Add an account (name#tag)"),
-        ("remove", remove_account, "Remove an account (name#tag)"),
-    ):
-        account_cmd = account_sub.add_parser(name, help=help_text)
-        account_cmd.add_argument("riot_id")
-        account_cmd.set_defaults(func=func)
-
-    return parser
-
-
-def main(argv: list[str] | None = None) -> None:
-    """Run the CLI."""
-    parser = build_parser()
-    args = parser.parse_args(argv)
-
-    if getattr(args, "func", None) is None:
-        init(args)
-    else:
-        args.func(args)
 
 
 if __name__ == "__main__":
-    main()
+    app()

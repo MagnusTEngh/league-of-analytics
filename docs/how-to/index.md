@@ -5,4 +5,5 @@ Step-by-step instructions for specific development tasks. Each guide assumes you
 ## Guides
 
 - [Development](development.md)
+- [Configure the repo with the CLI](configure.md)
 - [Customize the appearance](customize-appearance.md)

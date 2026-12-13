@@ -13,11 +13,12 @@ dependencies = [
     "requests>=2.34.2",
     "requests-ratelimiter>=0.10.0",
     "streamlit>=1.65.0",
+    "typer>=0.12.0",
     "zstandard>=0.25.0",
 ]
 
 [project.scripts]
-league-of-analytics = "league_of_analytics.cli:main"
+league-of-analytics = "league_of_analytics.cli:app"
 
 [dependency-groups]
 dev = [
