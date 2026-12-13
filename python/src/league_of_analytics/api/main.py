@@ -378,7 +378,13 @@ class RequestHandler:
 
 
 def main() -> None:
-    accounts = os.getenv("ACCOUNTS", None).split(",")
+    """Collect data for all accounts configured in the ACCOUNTS env var."""
+    accounts = [a.strip() for a in os.getenv("ACCOUNTS", "").split(",") if a.strip()]
+    if not accounts:
+        raise SystemExit(
+            "No accounts configured. "
+            "Add accounts with `league-of-analytics account add <name#tag>`."
+        )
 
     handler = RequestHandler()
     handler.run_collection(accounts)

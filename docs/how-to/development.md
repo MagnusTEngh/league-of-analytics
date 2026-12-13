@@ -16,8 +16,8 @@ This guide explains how to use the different components of this template, plus t
 1. Clone the repo
 2. Create a `.env` file with the setup CLI: `uv run league-of-analytics init` from `python/` (see [Configure the repo with the CLI](configure.md)). The `data_storage_path` value points to the raw API response storage; the recommended default is a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder
 3. Enter the repository with a terminal and run `nix develop`, and install the python environment using `uv sync --all-groups` from `python/`
-4. Collect data by using `uv run src/league_of_analytics/api/main.py` from `python/`
-5. Build the database using `uv run src/league_of_analytics/database/main.py` from `python/`. This writes `league.duckdb` to the repository root
+4. Collect data with `uv run collect` from `python/` (see [Collect data from the Riot API](collect-data.md))
+5. Build the database with `uv run build-db` from `python/` (see [Build the database](build-database.md)). This writes `league.duckdb` to the repository root
 
 ## Common Commands
 
@@ -25,7 +25,7 @@ This guide explains how to use the different components of this template, plus t
 |---|---|
 | Create `.env` with defaults | `uv run league-of-analytics init` |
 | Collect json files from api | `uv run collect` |
-| Build database | `uv run build_db` |
+| Build database | `uv run build-db` |
 | Run streamlit locally | |
 | Run streamlit in Docker | |
 

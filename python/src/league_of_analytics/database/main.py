@@ -253,6 +253,11 @@ def check_db():
         print(rows.to_string(index=False))
 
 
-if __name__ == "__main__":
+def build() -> None:
+    """Build the database from collected files and print its contents."""
     make_duckdb()
     check_db()
+
+
+if __name__ == "__main__":
+    build()

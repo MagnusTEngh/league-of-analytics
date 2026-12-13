@@ -4,6 +4,7 @@ This module provides functions for building and querying a DuckDB database.
 """
 
 from .main import (
+    build,
     make_duckdb,
     get_connection,
     read_compressed_json,
@@ -11,6 +12,7 @@ from .main import (
 )
 
 __all__ = [
+    "build",
     "make_duckdb",
     "get_connection",
     "read_compressed_json",

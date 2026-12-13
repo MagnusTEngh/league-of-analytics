@@ -43,7 +43,7 @@ def selected_player() -> tuple[str, str]:
     if not DB_PATH.exists():
         st.warning(
             f"Database not found at `{DB_PATH}`. "
-            "Run `uv run src/league_of_analytics/database/main.py` first."
+            "Run `uv run build-db` first."
         )
         st.stop()
     name, tag = riot_id.rsplit("#", 1)

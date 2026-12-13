@@ -19,6 +19,8 @@ dependencies = [
 
 [project.scripts]
 league-of-analytics = "league_of_analytics.cli:app"
+collect = "league_of_analytics.api.main:main"
+build-db = "league_of_analytics.database:build"
 
 [dependency-groups]
 dev = [
