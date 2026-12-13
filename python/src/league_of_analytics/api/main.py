@@ -15,6 +15,8 @@ from requests_ratelimiter import LimiterSession
 
 from dotenv import load_dotenv
 
+from league_of_analytics.config import get_storage_path
+
 logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -52,7 +54,7 @@ class RequestHandler:
     Each endpoint has its own method, with a shared request method for common functionality.
     """
 
-    storage_path = os.getenv("data_storage_path", None)
+    storage_path = str(get_storage_path())
 
     @classmethod
     def set_storage_path(path: str):

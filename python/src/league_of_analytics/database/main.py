@@ -13,6 +13,8 @@ from typing import Optional, List, Dict, Any
 import duckdb
 from dotenv import load_dotenv
 
+from league_of_analytics.config import DB_PATH, get_storage_path
+
 load_dotenv()
 
 # Regex patterns for parsing filenames
@@ -23,7 +25,7 @@ ACCOUNT_FILENAME_RE = re.compile(r"^(?P<region>[a-z]+)_(?P<puuid>[A-Za-z0-9_-]+)
 
 def _get_storage_path() -> str:
     """Get the base storage path for data files."""
-    return os.getenv("data_storage_path", None)
+    return str(get_storage_path())
 
 
 def list_compressed_files(subdir: str) -> List[str]:
@@ -176,7 +178,7 @@ def _load_accounts(
 
 
 def make_duckdb(
-    db_path: str = "data/league.duckdb",
+    db_path: str = str(DB_PATH),
     match_dir: str = "match_v5",
     timeline_dir: str = "timelines",
     account_dir: str = "account",
@@ -213,7 +215,7 @@ def make_duckdb(
     return db_path
 
 
-def get_connection(db_path: str = "data/league.duckdb") -> duckdb.DuckDBPyConnection:
+def get_connection(db_path: str = str(DB_PATH)) -> duckdb.DuckDBPyConnection:
     """
     Get a read-only connection to the DuckDB database.
 
@@ -227,7 +229,7 @@ def get_connection(db_path: str = "data/league.duckdb") -> duckdb.DuckDBPyConnec
 
 
 def check_db():
-    con = get_connection(db_path="data/league.duckdb")
+    con = get_connection()
     # 1. Get all existing tables
     tables = con.execute("SHOW TABLES").fetchall()
 

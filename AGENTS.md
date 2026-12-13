@@ -38,7 +38,7 @@ Skills are not bundled with this project. See [Agent Scaffolding](docs/how-to/de
 
 ## Don'ts
 
-- Never commit API keys or anything under `data/`.
+- Never commit API keys, anything under `data/`, or the `league.duckdb` database file.
 - Don't change the architecture.
 - Don't add dependencies without saying why.
 

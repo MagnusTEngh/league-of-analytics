@@ -1,16 +1,10 @@
 """Player queries for the app, using the DuckDB Python API on the read-only database."""
 
-import os
-from pathlib import Path
-
 import duckdb
 import pandas as pd
 import streamlit as st
-from dotenv import load_dotenv
 
-load_dotenv()
-
-DB_PATH = Path(os.getenv("data_storage_path", "data")) / "league.duckdb"
+from league_of_analytics.config import DB_PATH
 
 # One row per game for the player: match_id, queue_id, game_version and the participant JSON `p`.
 PLAYER_CTE = r"""
