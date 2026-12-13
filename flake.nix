@@ -28,21 +28,25 @@
 
           # duckdb dependency
           stdenv.cc.cc.lib
-          
+
           # Code editor
           vscode
-          
+
+          # Nix linters
+          statix
+          deadnix
+
           # Git hooks
           pre-commit
-          
+
           # Additional useful tools
           git
           curl
         ];
-        
+
         # duckdb dependency
         LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib";
-        
+
         shellHook = ''
           alias vscode-web='code serve-web --host 0.0.0.0 --port 8000 --without-connection-token --accept-server-license-terms'
 
@@ -52,7 +56,7 @@
           echo "  vscode-web"
         '';
       };
-      
+
       packages.${system}.default = self.devShells.${system}.default;
     };
 }
