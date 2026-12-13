@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-league-of-analytics = "league_of_analytics:main"
+league-of-analytics = "league_of_analytics.cli:main"
 
 [dependency-groups]
 dev = [

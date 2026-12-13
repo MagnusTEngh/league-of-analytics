@@ -14,7 +14,7 @@ This guide explains how to use the different components of this template, plus t
 ## Getting Started
 
 1. Clone the repo
-2. Create a `.env` file after the template in `.env.example`. Note, each account you want to collect data for needs to be in the ACCOUNTS list in `.env`. The `data_storage_path` value points to the raw API response storage; the recommended default is a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder
+2. Create a `.env` file with the setup CLI: `uv run league-of-analytics init` from `python/` (see [Setup CLI](#setup-cli)). The `data_storage_path` value points to the raw API response storage; the recommended default is a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder
 3. Enter the repository with a terminal and run `nix develop`, and install the python environment using `uv sync --all-groups` from `python/`
 4. Collect data by using `uv run src/league_of_analytics/api/main.py` from `python/`
 5. Build the database using `uv run src/league_of_analytics/database/main.py` from `python/`. This writes `league.duckdb` to the repository root
@@ -23,10 +23,25 @@ This guide explains how to use the different components of this template, plus t
 
 | Process | Command |
 |---|---|
+| Create `.env` with defaults | `uv run league-of-analytics init` |
 | Collect json files from api | `uv run collect` |
 | Build database | `uv run build_db` |
 | Run streamlit locally | |
 | Run streamlit in Docker | |
+
+## Setup CLI
+
+The `league-of-analytics` command configures the app without editing `.env` by hand. Run it from `python/` after `uv sync --all-groups`.
+
+| Command | Effect |
+|---|---|
+| `uv run league-of-analytics init` | Creates `.env` at the repository root with sane defaults; leaves an existing `.env` unchanged |
+| `uv run league-of-analytics set token <key>` | Sets `RIOT_GAMES_API_KEY` in `.env` |
+| `uv run league-of-analytics set storage_path <path>` | Sets `data_storage_path` in `.env` |
+| `uv run league-of-analytics account add name#tag` | Adds an account to the `ACCOUNTS` list |
+| `uv run league-of-analytics account remove name#tag` | Removes an account from the `ACCOUNTS` list |
+
+Each command prints what it changed. If `.env` does not exist yet, `set` and `account` create it. The full template with comments lives in `.env.example`.
 
 ## Python Development
 

@@ -91,6 +91,7 @@ The Streamlit app should use pages and have a sidebar for selecting the account(
 Common tool for the repo. Provides access to several commands:
 
 - Modify `.env`
+  - Create `.env` with sane defaults
   - Set storage path
   - Set token
   - Add account
