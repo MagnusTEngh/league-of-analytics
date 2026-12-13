@@ -8,16 +8,16 @@ This guide explains how to use the different components of this template, plus t
 - Keep responses and explanations brief
 - Use type hints and short docstrings, matching existing style
 - Python is managed with `uv`; the dev environment is managed with Nix
-- Never commit API keys or anything under `data/`
+- Never commit API keys, anything under `data/`, or the `league.duckdb` database file
 - Don't add dependencies without saying why
 
 ## Getting Started
 
 1. Clone the repo
-2. Create a `.env` file after the template in `.env.example`. Note, each account you want to collect data for needs to be in the ACCOUNTS list in `.env`
+2. Create a `.env` file after the template in `.env.example`. Note, each account you want to collect data for needs to be in the ACCOUNTS list in `.env`. The `data_storage_path` value points to the raw API response storage; the recommended default is a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder
 3. Enter the repository with a terminal and run `nix develop`, and install the python environment using `uv sync --all-groups` from `python/`
 4. Collect data by using `uv run src/league_of_analytics/api/main.py` from `python/`
-5. Build the database using `uv run src/league_of_analytics/database/main.py` from `python/`
+5. Build the database using `uv run src/league_of_analytics/database/main.py` from `python/`. This writes `league.duckdb` to the repository root
 
 ## Common Commands
 

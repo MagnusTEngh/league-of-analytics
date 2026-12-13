@@ -228,3 +228,6 @@ __marimo__/
 
 # Project data
 /data/*
+# DuckDB database file lives in the repo root but must not be committed
+/*.duckdb
+/*.duckdb.wal

@@ -26,7 +26,7 @@ Using these APIs:
 - [Riot Games API](https://developer.riotgames.com/apis)
 - datadragon
 
-There should be one class called `RequestHandler` at `api/main.py`. It will be responsible for rate limiting and running requests for each endpoint and storing the data. The storage path is an attribute set in its init method.
+There should be one class called `RequestHandler` at `api/main.py`. It will be responsible for rate limiting and running requests for each endpoint and storing the data. The storage path is read from `data_storage_path` in `.env`.
 
 It will have a method that takes a summonername#tag as input, that finds all existing data per endpoint, sets `self.current_account` and then runs the requests necessary for gathering all missing data for the account.
 
@@ -42,7 +42,9 @@ File names are `{region}_{id}.json.zst`. Where id is either match_id, account-ta
 
 ### Database and storage
 
-A function concats files into a duckdb file, over writing if it already exists.
+Raw API responses are stored outside the repository, by default in a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder. Both live as subfolders in the same parent folder. The location is set with `data_storage_path` in `.env` (default: `../league-of-analytics-data`).
+
+A function concats files into a duckdb file, over writing if it already exists. The duckdb file is `league.duckdb` in the repository root and is ignored by git.
 
 Each endpoint gets its own table. The content of json files should be a VARIANT type.
 
