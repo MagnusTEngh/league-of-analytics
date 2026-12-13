@@ -14,7 +14,7 @@ This guide explains how to use the different components of this template, plus t
 ## Getting Started
 
 1. Clone the repo
-2. Create a `.env` file after the template in `.env.example`. Note, each account you want to collect data for needs to be in the ACCOUNTS list in `.env`. The `data_storage_path` value points to the raw API response storage; the recommended default is a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder
+2. Create a `.env` file with the setup CLI: `uv run league-of-analytics init` from `python/` (see [Configure the repo with the CLI](configure.md)). The `data_storage_path` value points to the raw API response storage; the recommended default is a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder
 3. Enter the repository with a terminal and run `nix develop`, and install the python environment using `uv sync --all-groups` from `python/`
 4. Collect data by using `uv run src/league_of_analytics/api/main.py` from `python/`
 5. Build the database using `uv run src/league_of_analytics/database/main.py` from `python/`. This writes `league.duckdb` to the repository root
@@ -23,10 +23,17 @@ This guide explains how to use the different components of this template, plus t
 
 | Process | Command |
 |---|---|
+| Create `.env` with defaults | `uv run league-of-analytics init` |
 | Collect json files from api | `uv run collect` |
 | Build database | `uv run build_db` |
 | Run streamlit locally | |
 | Run streamlit in Docker | |
+
+## Setup CLI
+
+The `league-of-analytics` command configures the app without editing `.env` by hand. It creates the `.env` file with sane defaults, sets the API token and storage path, and manages the accounts list. See [Configure the repo with the CLI](configure.md) for every command with expected outcomes.
+
+The full template with comments lives in `.env.example`.
 
 ## Python Development
 
