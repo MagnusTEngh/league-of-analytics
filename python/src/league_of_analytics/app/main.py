@@ -4,7 +4,11 @@ import plotly.express as px
 import plotly.io as pio
 import streamlit as st
 
-st.set_page_config(page_title="League of Analytics", layout="wide")
+st.set_page_config(
+    page_title="League of Analytics",
+    page_icon=":material/analytics:",
+    layout="wide",
+)
 
 # Dark Plotly defaults: transparent background so charts blend into the charcoal page.
 dark = pio.templates["plotly_dark"]
