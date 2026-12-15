@@ -7,9 +7,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DEFAULT_STORAGE_PATH = "../league-of-analytics-data"
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
+
+DEFAULT_STORAGE_PATH = REPO_ROOT.parent / "league-of-analytics-data"
 DB_PATH = REPO_ROOT / "league.duckdb"
 
 
