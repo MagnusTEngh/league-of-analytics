@@ -12,8 +12,7 @@ repos:
       - id: markdownlint
         name: Markdown Lint
         entry: markdownlint
-        language: node
-        additional_dependencies: [markdownlint-cli]
+        language: system
         files: \.md$
         exclude: ^\.agents/
         groups: [always]
