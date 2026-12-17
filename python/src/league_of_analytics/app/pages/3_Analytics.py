@@ -151,9 +151,11 @@ def run_regression(data: pd.DataFrame) -> dict:
     }
 
 
-st.title("Analytics")
+st.title("Analytics", icon=":material/query_stats:")
 
-with st.expander("Show me a thorough explanation of logistic regression"):
+with st.expander(
+    "Show me a thorough explanation of logistic regression", icon=":material/school:"
+):
     st.markdown(EXPLANATION)
 
 name, tag = selected_player()
@@ -175,14 +177,33 @@ with st.spinner("Fitting model..."):
 main, side = st.columns([3, 1])
 
 with main:
-    st.plotly_chart(result["conf_matrix"], theme=None, width="stretch")
-    st.subheader("Classification report")
-    st.dataframe(result["class_report"].round(2), width="stretch")
-    st.subheader("Coefficients")
-    st.dataframe(result["coefficients"].round(2), width="stretch")
+    st.subheader("Confusion matrix", icon=":material/grid_on:")
+    st.plotly_chart(
+        result["conf_matrix"],
+        theme=None,
+        width="stretch",
+        alt="Counts of predicted outcomes against the actual wins and losses",
+    )
+    st.subheader("Classification report", icon=":material/table_chart:")
+    st.dataframe(
+        result["class_report"].round(2),
+        width="stretch",
+        alt="Model performance metrics per class",
+    )
+    st.subheader("Coefficients", icon=":material/insights:")
+    st.dataframe(
+        result["coefficients"].round(2),
+        width="stretch",
+        alt="Coefficient statistics per variable",
+    )
 
 with side:
-    st.metric("Accuracy", f"{result['accuracy']:.0%}")
-    st.metric("McFadden R²", f"{result['mcfadden_r2']:.2f}")
-    st.metric("AUC score", f"{result['auc']:.2f}")
-    st.plotly_chart(result["roc"], theme=None, width="stretch")
+    st.metric("Accuracy", f"{result['accuracy']:.0%}", border=True)
+    st.metric("McFadden R²", f"{result['mcfadden_r2']:.2f}", border=True)
+    st.metric("AUC score", f"{result['auc']:.2f}", border=True)
+    st.plotly_chart(
+        result["roc"],
+        theme=None,
+        width="stretch",
+        alt=f"ROC curve with AUC {result['auc']:.2f}",
+    )

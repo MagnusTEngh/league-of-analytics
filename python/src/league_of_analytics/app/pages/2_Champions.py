@@ -21,8 +21,8 @@ def splash_url(champion: str) -> str:
     return f"{DDRAGON}/cdn/img/champion/splash/{champion}_0.jpg"
 
 
-st.title("Champion")
+st.title("Champion", icon=":material/sports_esports:")
 
 champion = st.selectbox("Select champion", champion_names(), index=None)
 if champion:
-    st.image(splash_url(champion), caption=champion)
+    st.image(splash_url(champion), caption=champion, alt=f"{champion} splash art")

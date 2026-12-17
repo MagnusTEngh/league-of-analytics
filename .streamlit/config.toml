@@ -1,7 +1,22 @@
 [theme]
 base = "dark"
-primaryColor = "#8B5CF6"            # violet
-backgroundColor = "#23252B"         # charcoal
-secondaryBackgroundColor = "#31343B"  # dark gray
-textColor = "#E6E3F2"               # light lavender-gray
-linkColor = "#C4B5FD"               # lavender
+primaryColor = "#8B5CF6"             # violet
+backgroundColor = "#23252B"          # charcoal
+secondaryBackgroundColor = "#31343B" # dark gray
+textColor = "#E6E3F2"                # light lavender-gray
+linkColor = "#C4B5FD"                # lavender
+borderColor = "#4A4D58"              # visible borders on charcoal
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseRadius = "medium"
+paddingTop = "1rem"
+paddingBottom = "2rem"
+dataframeBorderColor = "#4A4D58"
+dataframeHeaderBackgroundColor = "#2C2F38"
+dataframeHeaderTextColor = "#E6E3F2"
+
+[theme.sidebar]
+backgroundColor = "#1B1D22"          # darker than the page for contrast
+secondaryBackgroundColor = "#23252B"
+textColor = "#E6E3F2"
+linkColor = "#C4B5FD"
+borderColor = "#33363F"

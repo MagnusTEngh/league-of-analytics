@@ -38,10 +38,10 @@ def champion_pie(games: pd.DataFrame, share: float = 0.8):
         top = pd.concat([top, pd.Series({"Others": others})])
     fig = px.pie(names=top.index, values=top.values, hole=0.3)
     fig.update_traces(textposition="inside", textinfo="percent+label")
-    return fig
+    return fig, top.index[0]
 
 
-st.title("Welcome to the landing page!")
+st.title("Player overview", icon=":material/home:")
 
 name, tag = selected_player()
 games = player_games(name, tag)
@@ -59,25 +59,28 @@ if queue != "All":
 left, right = st.columns(2)
 
 with left:
-    st.subheader("Games by queue")
+    st.subheader("Games by queue", icon=":material/pie_chart:")
     per_queue = games.groupby("queue", as_index=False).agg(games=("game_id", "nunique"))
+    top_queue = per_queue.sort_values("games").iloc[-1]["queue"]
     st.plotly_chart(
-        px.pie(per_queue, values="games", names="queue"), theme=None, width="stretch"
+        px.pie(per_queue, values="games", names="queue"),
+        theme=None,
+        width="stretch",
+        alt=f"Most games were played in {top_queue}.",
     )
 
 with right:
-    st.subheader("Highscores (best single game)")
+    st.subheader("Highscores (best single game)", icon=":material/emoji_events:")
     best = games[list(HIGHSCORES.values())].max().fillna(0)
     items = list(HIGHSCORES.items())
     for row in (items[:3], items[3:]):
         for col, (label, key) in zip(st.columns(3), row):
-            col.metric(label, int(best[key]))
+            col.metric(label, int(best[key]), border=True)
 
-st.divider()
 left, right = st.columns(2)
 
 with left:
-    st.subheader("Winrate by queue and patch")
+    st.subheader("Winrate by queue and patch", icon=":material/trending_up:")
     per_patch = games.groupby(["queue", "patch"], as_index=False).agg(
         winrate=("win", "mean"), games=("game_id", "nunique")
     )
@@ -90,8 +93,13 @@ with left:
         category_orders={"patch": sorted_patches(per_patch["patch"].unique())},
     )
     fig.update_yaxes(tickformat=".0%")
-    st.plotly_chart(fig, theme=None, width="stretch")
+    st.plotly_chart(
+        fig, theme=None, width="stretch", alt="Winrate per patch for each queue"
+    )
 
 with right:
-    st.subheader("Champions played")
-    st.plotly_chart(champion_pie(games), theme=None, width="stretch")
+    st.subheader("Champions played", icon=":material/sports_esports:")
+    fig, top_champion = champion_pie(games)
+    st.plotly_chart(
+        fig, theme=None, width="stretch", alt=f"{top_champion} was played the most."
+    )
