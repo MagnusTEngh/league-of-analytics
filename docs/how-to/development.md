@@ -26,8 +26,10 @@ This guide explains how to use the different components of this template, plus t
 | Create `.env` with defaults | `uv run league-of-analytics init` |
 | Collect json files from api | `uv run collect` |
 | Build database | `uv run build-db` |
-| Run streamlit locally | |
+| Run streamlit locally | `uv run --project python streamlit run python/src/league_of_analytics/app/main.py` |
 | Run streamlit in Docker | |
+
+Run commands from `python/`, except streamlit: run it from the repository root, otherwise the theme in `.streamlit/config.toml` is not loaded.
 
 ## Setup CLI
 

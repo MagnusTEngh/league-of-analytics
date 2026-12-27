@@ -23,6 +23,6 @@ Expected output:
 Database written to .../league-of-analytics/league.duckdb
 ```
 
-followed by a column description and the first row of each table. With no collected data the tables are created empty and `Loaded` lines are omitted.
+followed by the row count and columns of each table. With no collected data the tables are created empty and `Loaded` lines are omitted.
 
 The database file is ignored by git. Rebuild it after collecting new data; the app reads it read-only.

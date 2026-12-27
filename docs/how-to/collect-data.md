@@ -22,7 +22,7 @@ league-of-analytics-data/
 └── timelines/
 ```
 
-The command logs each request and ends when the last account is processed.
+The command logs each saved file and failed request, and ends when the last account is processed.
 
 If no accounts are configured, it exits with:
 

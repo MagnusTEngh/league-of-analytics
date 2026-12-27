@@ -1,6 +1,7 @@
 """Tests for the Typer CLI."""
 
 import pytest
+from dotenv import dotenv_values
 from typer.testing import CliRunner
 
 from league_of_analytics import cli
@@ -99,8 +100,14 @@ def test_account_remove_missing_is_noop(env_file):
     assert "ACCOUNTS=p1" not in read(env_file)
 
 
-def test_account_rejects_invalid_riot_id(env_file):
+def test_account_name_can_contain_spaces(env_file):
+    runner.invoke(cli.app, ["account", "add", "Hide on bush#KR1"])
+    assert dotenv_values(env_file)["ACCOUNTS"] == "Hide on bush#KR1"
+
+
+@pytest.mark.parametrize("riot_id", ["badformat", "a,b#euw", "name #euw", "name#"])
+def test_account_rejects_invalid_riot_id(env_file, riot_id):
     runner.invoke(cli.app, ["init"])
-    result = runner.invoke(cli.app, ["account", "add", "badformat"])
+    result = runner.invoke(cli.app, ["account", "add", riot_id])
     assert result.exit_code != 0
     assert "name#tag" in result.output

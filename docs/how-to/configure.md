@@ -53,7 +53,7 @@ uv run league-of-analytics set storage_path <path>
 Set data_storage_path in .../league-of-analytics/.env.
 ```
 
-The path may be relative to `python/` or absolute. The folder is created when data is first collected.
+The path may be absolute or relative to the repository root. The folder is created when data is first collected.
 
 ## Add and remove accounts
 
@@ -68,6 +68,8 @@ ACCOUNTS is now: player1#euw
 ACCOUNTS is now: player1#euw,player2#na
 ACCOUNTS is now: player2#na
 ```
+
+Names with spaces must be quoted: `account add "Hide on bush#KR1"`.
 
 Adding an account that is already configured or removing one that is not leaves the list unchanged with a note. Riot IDs that do not match `name#tag` are rejected:
 

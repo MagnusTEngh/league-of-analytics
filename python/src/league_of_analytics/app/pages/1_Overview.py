@@ -31,14 +31,16 @@ def sorted_patches(patches) -> list[str]:
 
 def champion_pie(games: pd.DataFrame, share: float = 0.8):
     """Pie of the most played champions covering `share` of games, rest as Others."""
-    counts = games["champion"].value_counts()
+    counts = games["champion"].value_counts()  # sorted, most played first
     top = counts[counts.cumsum() <= counts.sum() * share]
+    if top.empty:  # the most played champion alone covers more than `share`
+        top = counts.head(1)
     others = counts.sum() - top.sum()
     if others:
         top = pd.concat([top, pd.Series({"Others": others})])
     fig = px.pie(names=top.index, values=top.values, hole=0.3)
     fig.update_traces(textposition="inside", textinfo="percent+label")
-    return fig, top.index[0]
+    return fig, counts.index[0]
 
 
 st.title("Player overview", icon=":material/home:")

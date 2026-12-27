@@ -1,255 +1,110 @@
-"""Database main module for League of Analytics.
+"""Build and open the DuckDB database made from the stored API responses."""
 
-This module provides functions for building and querying a DuckDB database
-from the stored API response files.
-"""
-
-import os
-import re
 import json
-import zstandard as zstd
-from typing import Optional, List, Dict, Any
+import re
+from pathlib import Path
 
 import duckdb
-from dotenv import load_dotenv
+import zstandard as zstd
 
 from league_of_analytics.config import DB_PATH, get_storage_path
 
-load_dotenv()
-
-# Regex patterns for parsing filenames
-MATCH_FILENAME_RE = re.compile(r"^(?P<region>[a-z]+)_(?P<match_id>[A-Z0-9_]+)$")
-TIMELINE_FILENAME_RE = re.compile(r"^(?P<region>[a-z]+)_(?P<match_id>[A-Z0-9_]+)$")
-ACCOUNT_FILENAME_RE = re.compile(r"^(?P<region>[a-z]+)_(?P<puuid>[A-Za-z0-9_-]+)$")
+# File names are {region}_{id}.json.zst, where id is a match ID or a PUUID
+FILENAME_RE = re.compile(r"^(?P<region>[a-z]+)_(?P<id>[A-Za-z0-9_-]+)\.json\.zst$")
 
 
-def _get_storage_path() -> str:
-    """Get the base storage path for data files."""
-    return str(get_storage_path())
+def list_compressed_files(subdir: str) -> list[Path]:
+    """List all .json.zst files in a subfolder of the storage path."""
+    return sorted((get_storage_path() / subdir).glob("*.json.zst"))
 
 
-def list_compressed_files(subdir: str) -> List[str]:
-    """List all .json.zst files in a subdirectory.
-
-    Args:
-        subdir: Subdirectory under storage path
-
-    Returns:
-        List of file paths
-    """
-    storage_path = _get_storage_path()
-    data_dir = os.path.join(storage_path, subdir)
-
-    if not os.path.exists(data_dir):
-        return []
-
-    files = []
-    for f in os.listdir(data_dir):
-        if f.endswith(".json.zst"):
-            files.append(os.path.join(data_dir, f))
-    return files
-
-
-def read_compressed_json(filepath: str) -> Optional[Dict[str, Any]]:
-    """Read a compressed JSON file.
-
-    Args:
-        filepath: Path to the .json.zst file
-
-    Returns:
-        Parsed JSON data, or None if failed
-    """
+def read_compressed_json(path: Path) -> dict | None:
+    """Read a .json.zst file, or return None if it can't be read."""
     try:
-        dctx = zstd.ZstdDecompressor()
-        with open(filepath, "rb") as f:
-            compressed_data = f.read()
-        json_data = dctx.decompress(compressed_data)
-        return json.loads(json_data)
-    except Exception as e:
-        print(f"Error reading {filepath}: {e}")
+        return json.loads(zstd.decompress(path.read_bytes()))
+    except (OSError, ValueError, zstd.ZstdError) as error:
+        print(f"Error reading {path}: {error}")
         return None
 
 
-def _stem(filepath: str) -> str:
-    """Filename without directory or .json.zst extension."""
-    return os.path.basename(filepath).removesuffix(".json.zst")
-
-
-def _load_matches(con: duckdb.DuckDBPyConnection, match_dir: str = "match_v5") -> None:
-    """Load match data into the matches table."""
-    con.execute("""
-        CREATE OR REPLACE TABLE matches (
-            match_id VARCHAR PRIMARY KEY,
-            region VARCHAR,
-            data JSON
-        )
-    """)
-
-    rows = []
-
-    for filepath in list_compressed_files(match_dir):
-        m = MATCH_FILENAME_RE.match(_stem(filepath))
-        if not m:
-            print(f"  Skipping unrecognised match filename: {filepath}")
-            continue
-
-        data = read_compressed_json(filepath)
-        if data is None:
-            continue
-
-        rows.append((m["match_id"], m["region"], data))
-
-    if rows:
-        con.executemany(
-            "INSERT INTO matches VALUES (?, ?, ?)",
-            [(match_id, region, data) for match_id, region, data in rows],
-        )
-        print(f"  Loaded {len(rows)} matches")
-
-
-def _load_timelines(
-    con: duckdb.DuckDBPyConnection, timeline_dir: str = "timelines"
+def _load_table(
+    con: duckdb.DuckDBPyConnection, table: str, id_column: str, subdir: str
 ) -> None:
-    """Load timeline data into the timelines table."""
-    con.execute("""
-        CREATE OR REPLACE TABLE timelines (
-            match_id VARCHAR PRIMARY KEY,
+    """Create a table with one row per file in an endpoint's folder.
+
+    Args:
+        con: Open database connection
+        table: Name of the table to create
+        id_column: Name of the column for the ID in the file name
+        subdir: Folder with the files, under the storage path
+    """
+    con.execute(f"""
+        CREATE OR REPLACE TABLE {table} (
+            {id_column} VARCHAR PRIMARY KEY,
             region VARCHAR,
             data JSON
         )
     """)
 
-    rows = []
-    for filepath in list_compressed_files(timeline_dir):
-        m = TIMELINE_FILENAME_RE.match(_stem(filepath))
-        if not m:
-            print(f"  Skipping unrecognised timeline filename: {filepath}")
+    loaded = 0
+    for path in list_compressed_files(subdir):
+        filename = FILENAME_RE.match(path.name)
+        if not filename:
+            print(f"  Skipping unrecognised file name: {path}")
             continue
 
-        data = read_compressed_json(filepath)
+        data = read_compressed_json(path)
         if data is None:
             continue
 
-        rows.append((m["match_id"], m["region"], data))
-
-    if rows:
-        con.executemany(
-            "INSERT INTO timelines VALUES (?, ?, ?)",
-            [(match_id, region, data) for match_id, region, data in rows],
+        con.execute(
+            f"INSERT INTO {table} VALUES (?, ?, ?)",
+            [filename["id"], filename["region"], json.dumps(data)],
         )
-        print(f"  Loaded {len(rows)} timelines")
+        loaded += 1
+
+    if loaded:
+        print(f"  Loaded {loaded} {table}")
 
 
-def _load_accounts(
-    con: duckdb.DuckDBPyConnection, account_dir: str = "account"
-) -> None:
-    """Load account data into the accounts table."""
-    con.execute("""
-        CREATE OR REPLACE TABLE accounts (
-            puuid VARCHAR PRIMARY KEY,
-            region VARCHAR,
-            data JSON
-        )
-    """)
-
-    rows = []
-    for filepath in list_compressed_files(account_dir):
-        m = ACCOUNT_FILENAME_RE.match(_stem(filepath))
-        if not m:
-            print(f"  Skipping unrecognised account filename: {filepath}")
-            continue
-
-        data = read_compressed_json(filepath)
-        if data is None:
-            continue
-
-        rows.append((m["puuid"], m["region"], data))
-
-    if rows:
-        con.executemany(
-            "INSERT INTO accounts VALUES (?, ?, ?)",
-            [(puuid, region, data) for puuid, region, data in rows],
-        )
-        print(f"  Loaded {len(rows)} accounts")
-
-
-def make_duckdb(
-    db_path: str = str(DB_PATH),
-    match_dir: str = "match_v5",
-    timeline_dir: str = "timelines",
-    account_dir: str = "account",
-) -> str:
-    """Build (or rebuild) a duckdb database with tables for each endpoint.
-
-    One row per downloaded file, data kept as VARIANT type.
+def make_duckdb(db_path: str = str(DB_PATH)) -> str:
+    """Build (or rebuild) the database, with one table per endpoint.
 
     Args:
         db_path: Path to the duckdb database file
-        match_dir: Directory containing match files
-        timeline_dir: Directory containing timeline files
-        account_dir: Directory containing account files
 
     Returns:
         Path to the duckdb database file
     """
-    # Ensure directories exist
-    storage_path = _get_storage_path()
-    os.makedirs(os.path.join(storage_path, match_dir), exist_ok=True)
-    os.makedirs(os.path.join(storage_path, timeline_dir), exist_ok=True)
-    os.makedirs(os.path.join(storage_path, account_dir), exist_ok=True)
-
-    con = duckdb.connect(db_path)
-    try:
-        _load_matches(con, match_dir)
-        _load_timelines(con, timeline_dir)
-        _load_accounts(con, account_dir)
-    finally:
-        con.close()
+    with duckdb.connect(db_path) as con:
+        _load_table(con, "matches", id_column="match_id", subdir="match_v5")
+        _load_table(con, "timelines", id_column="match_id", subdir="timelines")
+        _load_table(con, "accounts", id_column="puuid", subdir="account")
 
     print(f"Database written to {db_path}")
     return db_path
 
 
 def get_connection(db_path: str = str(DB_PATH)) -> duckdb.DuckDBPyConnection:
-    """Get a read-only connection to the DuckDB database.
+    """Get a read-only connection to the database.
 
-    Args:
-        db_path: Path to the duckdb database file
-
-    Returns:
-        DuckDB connection object
+    Use it in a `with` block, so the connection is closed afterwards.
     """
     return duckdb.connect(db_path, read_only=True)
 
 
-def check_db():
-    """Print a description and the first row of every table in the database."""
-    con = get_connection()
-    # 1. Get all existing tables
-    tables = con.execute("SHOW TABLES").fetchall()
-
-    if not tables:
-        print("No tables found in the database.")
-        return
-
-    for (table_name,) in tables:
-        print(f"\n{'=' * 60}")
-        print(f"Table: {table_name}")
-        print(f"{'=' * 60}")
-
-        # 2. Print table description (column names, types, etc.)
-        print("\nDescription:")
-        description = con.execute(f'DESCRIBE "{table_name}"').fetchdf()
-        print(description.to_string(index=False))
-
-        # 3. Print the first row
-        print("\nFirst row:")
-        rows = con.execute(f'SELECT * FROM "{table_name}" LIMIT 1').fetchdf()
-        print(rows.to_string(index=False))
+def check_db(db_path: str = str(DB_PATH)) -> None:
+    """Print the row count and columns of every table in the database."""
+    with get_connection(db_path) as con:
+        for (table,) in con.execute("SHOW TABLES").fetchall():
+            (row_count,) = con.execute(f"SELECT COUNT(*) FROM {table}").fetchall()[0]
+            print(f"\nTable: {table} ({row_count} rows)")
+            for name, column_type, *_ in con.execute(f"DESCRIBE {table}").fetchall():
+                print(f"  {name}: {column_type}")
 
 
 def build() -> None:
-    """Build the database from collected files and print its contents."""
+    """Build the database from collected files and print a summary of it."""
     make_duckdb()
     check_db()
 

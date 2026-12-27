@@ -58,9 +58,13 @@ def make_model():
 
 def bootstrap_coefficients(X, y, n_iterations: int = 1000):
     """Return bootstrap mean and standard deviation of model coefficients."""
-    coefs = np.array(
-        [make_model().fit(*resample(X, y))[-1].coef_[0] for _ in range(n_iterations)]
-    )
+    coefs = []
+    for _ in range(n_iterations):
+        # stratify keeps both wins and losses in every sample, which the model requires
+        X_sample, y_sample = resample(X, y, stratify=y)
+        model = make_model().fit(X_sample, y_sample)
+        coefs.append(model[-1].coef_[0])
+    coefs = np.array(coefs)
     return coefs.mean(axis=0), coefs.std(axis=0)
 
 

@@ -2,7 +2,7 @@
 
 | ADR | Status |
 |---|---|
-|||
+| [ADR-0001: Data storage format](ADR-0001.md) | Accepted |
 
 ## Statuses
 
