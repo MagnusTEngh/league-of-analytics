@@ -26,9 +26,6 @@ px.defaults.color_discrete_sequence = [
     "#4C1D95",
 ]  # violet and lavender tones plus gray
 
-# Runs on every page, so the selected player is shared via st.session_state["riot_id"].
-st.sidebar.text_input("Riot ID", key="riot_id", placeholder="name#tag")
-
 navigation = st.navigation(
     [
         st.Page("pages/1_Overview.py", title="Home", default=True),
@@ -36,4 +33,9 @@ navigation = st.navigation(
         st.Page("pages/3_Analytics.py", title="Analytics"),
     ]
 )
+
+# Runs on every page, so the selected player is shared via st.session_state["riot_id"].
+# Must come after st.navigation(), otherwise the text is cleared when the page reruns.
+st.sidebar.text_input("Riot ID", key="riot_id", placeholder="name#tag")
+
 navigation.run()
