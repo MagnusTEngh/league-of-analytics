@@ -8,7 +8,9 @@ import typer
 from league_of_analytics.config import DEFAULT_STORAGE_PATH, REPO_ROOT
 
 ENV_PATH = REPO_ROOT / ".env"
-RIOT_ID_RE = re.compile(r"^[^#\s]+#[^#\s]+$")
+# name#tag, where the name can have spaces inside it but not at its start or end.
+# Commas are not allowed since they separate the accounts in `.env`.
+RIOT_ID_RE = re.compile(r"^[^#,\s]([^#,]*[^#,\s])?#[^#,\s]+$")
 
 ENV_TEMPLATE = """\
 # Created by `league-of-analytics init`. See .env.example for the full template.
@@ -64,12 +66,16 @@ def _get_value(key: str) -> str:
     return ""
 
 
-def _update_accounts(update) -> None:
-    """Apply an update function to the ACCOUNTS list and store it."""
-    accounts = [a for a in _get_value("ACCOUNTS").split(",") if a]
-    accounts = update(accounts)
+def _get_accounts() -> list[str]:
+    """Get the ACCOUNTS list from `.env`."""
+    accounts = _get_value("ACCOUNTS").split(",")
+    return [account.strip() for account in accounts if account.strip()]
+
+
+def _save_accounts(accounts: list[str]) -> None:
+    """Store the ACCOUNTS list in `.env` and print it."""
     _set_value("ACCOUNTS", ",".join(accounts))
-    print(f"ACCOUNTS is now: {','.join(accounts) if accounts else '(empty)'}")
+    print(f"ACCOUNTS is now: {','.join(accounts) or '(empty)'}")
 
 
 def _validate_riot_id(value: str) -> str:
@@ -118,27 +124,23 @@ app.add_typer(account_app, name="account")
 @account_app.command()
 def add(riot_id: str = typer.Argument(callback=_validate_riot_id)) -> None:
     """Add an account (name#tag) to the ACCOUNTS list."""
-
-    def update(accounts: list[str]) -> list[str]:
-        if riot_id in accounts:
-            print(f"Account {riot_id} is already configured.")
-            return accounts
-        return accounts + [riot_id]
-
-    _update_accounts(update)
+    accounts = _get_accounts()
+    if riot_id in accounts:
+        print(f"Account {riot_id} is already configured.")
+    else:
+        accounts.append(riot_id)
+    _save_accounts(accounts)
 
 
 @account_app.command()
 def remove(riot_id: str = typer.Argument(callback=_validate_riot_id)) -> None:
     """Remove an account (name#tag) from the ACCOUNTS list."""
-
-    def update(accounts: list[str]) -> list[str]:
-        if riot_id not in accounts:
-            print(f"Account {riot_id} is not configured.")
-            return accounts
-        return [a for a in accounts if a != riot_id]
-
-    _update_accounts(update)
+    accounts = _get_accounts()
+    if riot_id in accounts:
+        accounts.remove(riot_id)
+    else:
+        print(f"Account {riot_id} is not configured.")
+    _save_accounts(accounts)
 
 
 if __name__ == "__main__":
