@@ -23,6 +23,7 @@
           # Python tools
           python3
           uv
+          ruff
 
           # Docs
           quarto
@@ -38,7 +39,9 @@
           deadnix
 
           # Git hooks
-          pre-commit
+          prek
+          nodejs
+          markdownlint-cli
 
           # Additional useful tools
           git

@@ -85,8 +85,8 @@ class RequestHandler:
 
         # Create rate-limited session
         self.session = LimiterSession(
-            per_second=20,
-            per_minute=50,
+            per_second=19,
+            per_minute=49,
         )
         self.session.headers.update({"X-Riot-Token": self.api_key})
 
