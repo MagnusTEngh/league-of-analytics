@@ -42,7 +42,7 @@ File names are `{region}_{id}.json.zst`. Where id is either match_id, account-ta
 
 ### Database and storage
 
-Raw API responses are stored outside the repository, by default in a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder. Both live as subfolders in the same parent folder. The location is set with `data_storage_path` in `.env` (default: `../league-of-analytics-data`).
+Raw API responses are stored outside the repository, by default in a `league-of-analytics-data` folder next to the `league-of-analytics` repo folder. Both live as subfolders in the same parent folder. The location is set with `data_storage_path` in `.env` (default: `../league-of-analytics-data`, relative to the repository root).
 
 A function concats files into a duckdb file, over writing if it already exists. The duckdb file is `league.duckdb` in the repository root and is ignored by git.
 

@@ -3,7 +3,7 @@ site_name = "league-of-analytics"
 nav = [
   { "Home" = "index.md" },
   { "Tutorials" = "tutorials/index.md" },
-  { "How-to guides" = ["how-to/index.md", "how-to/development.md", "how-to/customize-appearance.md"] },
+  { "How-to guides" = ["how-to/index.md", "how-to/development.md", "how-to/configure.md", "how-to/collect-data.md", "how-to/build-database.md", "how-to/customize-appearance.md"] },
   { "Reference" = [
     "reference/index.md",
     "reference/glossary.md",
@@ -13,7 +13,7 @@ nav = [
     "reference/api/python.md",
     "reference/api/nix.md",
   ] },
-  { "Explanation" = ["explanation/index.md", "explanation/architecture.md", "explanation/decisions/index.md", "explanation/decisions/template.md"] },
+  { "Explanation" = ["explanation/index.md", "explanation/architecture.md", "explanation/decisions/index.md", "explanation/decisions/ADR-0001.md", "explanation/decisions/template.md"] },
 ]
 
 extra_css = ["stylesheets/extra.css"]

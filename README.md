@@ -6,13 +6,13 @@ The goal is to create a simple data storage to build analytical apps on.
 
 ## Documentation
 
-- [Documentation index](https://magnustengh.github.io/league-of-analytics/user-guide/)
-- [Architecture Overview](https://magnustengh.github.io/league-of-analytics/user-guide/architecture/overview.html)
-- [Development Guide](https://magnustengh.github.io/league-of-analytics/user-guide/development/)
+- [Documentation index](https://magnustengh.github.io/league-of-analytics/)
+- [Architecture Overview](https://magnustengh.github.io/league-of-analytics/explanation/architecture/)
+- [Development Guide](https://magnustengh.github.io/league-of-analytics/how-to/development/)
 
 ## Prek
 
-This project uses [Prek](https://github.com/prek/prek) for pre-commit hooks. Each hook can be run individually and set as required independently in GitHub workflows.
+This project uses [Prek](https://github.com/j178/prek) for pre-commit hooks. Each hook can be run individually and set as required independently in GitHub workflows.
 
 ## Nix
 
